@@ -1,16 +1,28 @@
-# React + Vite
+<h1 style="display: flex; align-items: center; gap: 10px;">
+  <img src="./public/favicon.svg" alt="Nature Knockout Card logo" width="32" />
+  <span>Nature Knockout Card</span>
+</h1>
+Experimento interactivo de **Lab & Exp** que recrea el efecto de *texto calado (knockout)* con máscaras SVG dinámicas y transiciones horizontales 3D sincronizadas con **GSAP**.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## ✨ Características
+- **Efecto Knockout en SVG:** letras caladas que revelan el paisaje de fondo a través de tarjetas translúcidas.
+- **Transiciones 3D con GSAP:** rotación en perspectiva (`rotateY`), desplazamiento fluido y *crossfade* con zoom sutil en el fondo.
+- **Navegación completa:** botones, indicadores (*dots*) y flechas del teclado (`←` / `→`).
+- **Favicon adaptable:** SVG único que cambia automáticamente entre modo claro (`#133626`) y modo oscuro (`#FFFFFF`).
 
-Currently, two official plugins are available:
+## 🛠️ Stack
+- React + Vite
+- GSAP
+- CSS Modules + SVG Masks
+- Tipografía: Montserrat & Inter
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Instalación y uso
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## 💡 Inspiración y créditos
+Este experimento nació como una recreación web de una demostración de diseño de texto creativo en PowerPoint (efecto Knockout) creada por Abdullah AL Azad ([Facebook](https://www.facebook.com/reel/2399960200766497)).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Desarrollado por Carina Bosio · [GitHub](https://github.com/CariBosio) · [Portfolio](https://carina-bosio-dev.vercel.app/)
