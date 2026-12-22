@@ -8,7 +8,6 @@
   <img src="./public/favicon.svg" alt="Nature Knockout Card logo" width="32" />
   <span>Nature Knockout Card</span>
 </h1>
-
 Interactive **Lab & Exp** experiment recreating the *knockout text* effect with dynamic SVG masks and 3D horizontal transitions powered by **GSAP**.
 
 ## ✨ Features
