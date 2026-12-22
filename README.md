@@ -8,16 +8,19 @@
   <img src="./public/favicon.svg" alt="Nature Knockout Card logo" width="32" />
   <span>Nature Knockout Card</span>
 </h1>
+
 Interactive **Lab & Exp** experiment recreating the *knockout text* effect with dynamic SVG masks and 3D horizontal transitions powered by **GSAP**.
 
 ## ✨ Features
 - **SVG Knockout Effect:** cut-out letters revealing the background landscape through translucent cards.
-- **3D GSAP Transitions:** perspective rotation (`rotateY`), smooth horizontal motion, and a subtle zoom crossfade on the background.
-- **Full Navigation:** buttons, dot indicators, and keyboard arrows (`←` / `→`).
+- **WebGL Shader Transition:** liquid displacement driven by each image's luminance (no external displacement maps), synced to GSAP's `progress`.
+- **3D GSAP Transitions:** perspective rotation (`rotateY`), `Z` depth, and smooth horizontal motion between cards.
+- **Full Navigation:** buttons, dot indicators, keyboard arrows (`←` / `→`), mouse wheel, touch gestures (*swipe*), and *autoplay* mode.
 - **Adaptive Favicon:** single SVG that automatically switches between light mode (`#133626`) and dark mode (`#FFFFFF`).
 
 ## 🛠️ Stack
 - React + Vite
+- Three.js + GLSL Shaders (WebGL)
 - GSAP
 - CSS Modules + SVG Masks
 - Typography: Montserrat & Inter
@@ -30,6 +33,7 @@ npm run dev
 
 ## 💡 Inspiration & Credits
 
-This experiment started as a web recreation of a creative PowerPoint text design demo (Knockout effect) created by Abdullah AL Azad ([Facebook](https://www.facebook.com/reel/2399960200766497)).
+- Knockout text effect: web recreation of the creative PowerPoint text design demo created by Abdullah AL Azad ([Facebook](https://www.facebook.com/reel/2399960200766497)).
+- WebGL background transition: inspired by Demo 5 of WebGL Image Transitions by Codrops ([Codrops Article](https://tympanus.net/codrops/?p=44490) · [GitHub](https://github.com/codrops)).
 
 Developed by Carina Bosio · [GitHub](https://github.com/CariBosio) · [Portfolio](https://carina-bosio-dev.vercel.app/)
