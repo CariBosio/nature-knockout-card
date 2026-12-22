@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import WebGLBackground from './WebGLBackground';
 import styles from './KnockoutShowcase.module.css';
 
 const SLIDES = [
@@ -41,31 +42,24 @@ const SLIDES = [
   },
 ];
 
+const SLIDE_IMAGES = SLIDES.map((s) => s.image);
+
 export default function KnockoutShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
 
   const stageRef = useRef(null);
-  const bgRefs = useRef([]);
+  const bgWebGLRef = useRef(null);
   const cardRefs = useRef([]);
   const activeIndexRef = useRef(0);
   const isAnimatingRef = useRef(false);
   const wheelLockRef = useRef(0);
   const touchStartXRef = useRef(null);
 
-  // Estado inicial: solo el slide 0 visible y centrado
+  // Estado inicial: solo la card 0 visible y centrada
   useEffect(() => {
     SLIDES.forEach((_, idx) => {
-      const bg = bgRefs.current[idx];
       const card = cardRefs.current[idx];
-
-      if (bg) {
-        gsap.set(bg, {
-          opacity: idx === 0 ? 1 : 0,
-          zIndex: idx === 0 ? 2 : 1,
-        });
-      }
-
       if (card) {
         gsap.set(card, {
           x: 0,
@@ -87,22 +81,19 @@ export default function KnockoutShowcase() {
     isAnimatingRef.current = true;
     const dir = forcedDir ?? (nextIndex > prevIndex ? 1 : -1);
 
-    const prevBg = bgRefs.current[prevIndex];
-    const nextBg = bgRefs.current[nextIndex];
     const prevCard = cardRefs.current[prevIndex];
     const nextCard = cardRefs.current[nextIndex];
 
     const stageW = stageRef.current?.clientWidth || window.innerWidth;
     const cardW = prevCard?.offsetWidth || stageW * 0.78;
-    // Parametros medidos cuadro a cuadro sobre el video de referencia:
-    // - depthZ = -25% del ancho de la card mantiene el borde cercano <= 100% (nunca salta hacia la cara)
-    // - tiltDeg = 26° con perspectiva ~1500px reproduce exactamente el taper 1.00 -> 1.15 -> 1.28
-    // - travel mantiene la separacion constante (~34%) entre ambas cards durante el cruce
     const depthZ = -Math.round(cardW * 0.25);
-    const travel = stageW * 0.68 + cardW * 0.5;
-    const tiltDeg = 26;
+    const travel = stageW * 0.60 + cardW * 0.5;
+    const tiltDeg = 56; //26
     const duration = 1.5;
     const ease = 'power2.inOut';
+
+    // Preparamos la transición WebGL (displacement)
+    const bgProgress = bgWebGLRef.current?.prepareTransition(nextIndex);
 
     // Estado inicial de la card entrante: entra desde la derecha suavemente inclinada en 3D
     gsap.set(nextCard, {
@@ -125,13 +116,10 @@ export default function KnockoutShowcase() {
       transformOrigin: 'center center',
     });
 
-    // Fondo anterior permanece en opacity: 1 debajo mientras el nuevo sube 0 -> 1
-    // Esto evita el oscurecimiento intermedio y reproduce el morph/dissolve luminoso de PowerPoint
-    gsap.set(prevBg, { opacity: 1, zIndex: 1 });
-    gsap.set(nextBg, { opacity: 0, zIndex: 2 });
-
     const tl = gsap.timeline({
       onComplete: () => {
+        bgWebGLRef.current?.finishTransition(nextIndex);
+
         gsap.set(prevCard, {
           autoAlpha: 0,
           x: 0,
@@ -140,8 +128,6 @@ export default function KnockoutShowcase() {
           scale: 1,
           zIndex: 1,
         });
-        gsap.set(prevBg, { opacity: 0, zIndex: 1 });
-        gsap.set(nextBg, { opacity: 1, zIndex: 2 });
         gsap.set(nextCard, {
           autoAlpha: 1,
           x: 0,
@@ -157,8 +143,10 @@ export default function KnockoutShowcase() {
       },
     });
 
-    // 1. Fondo fijo con dissolve/morph puro sin perdida de brillo (prevBg=1 debajo, nextBg 0->1)
-    tl.to(nextBg, { opacity: 1, duration, ease }, 0);
+    // 1. Fondo WebGL 
+    if (bgProgress) {
+      tl.to(bgProgress, { value: 1, duration, ease }, 0);
+    }
 
     // 2. Card saliente: deslizamiento continuo y sutil en 3D hacia el lateral
     tl.to(
@@ -174,7 +162,7 @@ export default function KnockoutShowcase() {
       0
     );
 
-    // 3. Card entrante: entra en sintonia constante y se nivela suavemente en el centro
+    // 3. Card entrante: entra en sintonía constante y se nivela suavemente en el centro
     tl.to(
       nextCard,
       {
@@ -199,7 +187,7 @@ export default function KnockoutShowcase() {
     goToSlide((activeIndexRef.current - 1 + SLIDES.length) % SLIDES.length, -1);
   }, [goToSlide]);
 
-  // Navegacion con teclado
+  // Navegación con teclado
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'ArrowRight' || e.key === ' ') {
@@ -239,7 +227,7 @@ export default function KnockoutShowcase() {
     [handleNext, handlePrev]
   );
 
-  // Gestos tactiles (swipe horizontal)
+  // Gestos táctiles (swipe horizontal)
   const handleTouchStart = useCallback((e) => {
     touchStartXRef.current = e.touches[0]?.clientX ?? null;
   }, []);
@@ -267,22 +255,15 @@ export default function KnockoutShowcase() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Fondos fijos con crossfade suave */}
-      <div className={styles.bgLayer}>
-        {SLIDES.map((slide, idx) => (
-          <img
-            key={slide.id}
-            ref={(el) => {
-              bgRefs.current[idx] = el;
-            }}
-            src={slide.image}
-            alt={slide.title}
-            className={styles.bgImage}
-          />
-        ))}
-      </div>
+      {/* Fondo WebGL con transición de desplazamiento */}
+      <WebGLBackground
+        ref={bgWebGLRef}
+        images={SLIDE_IMAGES}
+        intensity={0.3}
+        className={styles.bgLayer}
+      />
 
-      {/* Cards 3D con efecto Galeria animadas con GSAP */}
+      {/* Cards 3D con efecto Galería animadas con GSAP */}
       <div className={styles.cardsLayer}>
         {SLIDES.map((slide, idx) => {
           const maskId = `cardCutoutMask-${slide.id}`;
